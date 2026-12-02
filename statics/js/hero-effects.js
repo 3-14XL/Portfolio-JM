@@ -122,24 +122,4 @@ document.addEventListener("DOMContentLoaded", () => {
             paperTitle.classList.add("animate-in");
         });
     }
-
-    const textNodes = [];
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-        acceptNode(node) {
-            return node.textContent.trim()
-                ? NodeFilter.FILTER_ACCEPT
-                : NodeFilter.FILTER_REJECT;
-        }
-    });
-
-    while (walker.nextNode()) {
-        const node = walker.currentNode;
-        if (node.parentElement.closest(".hero > p, .logo")) continue;
-        const font = getComputedStyle(node.parentElement).fontFamily.toLowerCase();
-        if (/monospace|jetbrains mono|fira code/.test(font) && !".skill-item") textNodes.push(node);
-    }
-
-    textNodes.forEach((node, index) => {
-        window.setTimeout(() => typeTextNode(node, null, true), index * 120);
-    });
 });

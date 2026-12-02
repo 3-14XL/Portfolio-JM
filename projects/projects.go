@@ -149,10 +149,12 @@ func fetchGitHubProjects(ctx context.Context) ([]Project, error) {
 		body, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
 		return nil, fmt.Errorf("réponse %s : %s", resp.Status, strings.TrimSpace(string(body)))
 	}
+
 	var repos []ghRepo
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 5<<20)).Decode(&repos); err != nil {
 		return nil, fmt.Errorf("réponse illisible : %w", err)
 	}
+
 	return projectsFromRepos(repos), nil
 }
 
@@ -175,11 +177,13 @@ func projectsFromRepos(repos []ghRepo) []Project {
 		if r.Fork || strings.EqualFold(r.Name, githubUser) {
 			continue
 		}
+
 		out = append(out, projectFromRepo(r))
 		if len(out) == maxProjects {
 			break
 		}
 	}
+
 	return out
 }
 
@@ -189,6 +193,7 @@ func projectFromRepo(r ghRepo) Project {
 	if desc == "" {
 		desc = "Aucune description disponible."
 	}
+
 	p := Project{
 		Title:       prettyName(r.Name),
 		Subtitle:    r.Language,
@@ -197,12 +202,15 @@ func projectFromRepo(r ghRepo) Project {
 		Tech:        techTags(r),
 		Links:       []Link{},
 	}
+
 	if u := webURL(r.HTMLURL); u != "" {
 		p.Links = append(p.Links, Link{Label: "Code source", URL: u, Icon: "fab fa-github"})
 	}
+
 	if u := webURL(r.Homepage); u != "" { // le champ « Website » du dépôt, s'il est renseigné
 		p.Links = append(p.Links, Link{Label: "Démo en ligne", URL: u, Icon: "fas fa-external-link-alt"})
 	}
+
 	return p
 }
 
@@ -217,9 +225,11 @@ func prettyName(name string) string {
 		}
 		words[i] = string(rs)
 	}
+
 	if len(words) == 0 {
 		return name
 	}
+
 	return strings.Join(words, " ")
 }
 
@@ -232,12 +242,14 @@ func techTags(r ghRepo) []string {
 		if t == "" || seen[strings.ToLower(t)] {
 			continue
 		}
+
 		seen[strings.ToLower(t)] = true
 		tags = append(tags, t)
 		if len(tags) == maxTechTags {
 			break
 		}
 	}
+
 	return tags
 }
 
@@ -261,22 +273,27 @@ func iconForLanguage(lang string) string {
 	case "shell", "powershell", "batchfile":
 		return "fas fa-terminal"
 	}
+
 	return "fas fa-code"
 }
 
 // webURL ne renvoie que des adresses http(s) valides ; sinon une chaîne vide.
 func webURL(s string) string {
 	s = strings.TrimSpace(s)
+
 	if s == "" {
 		return ""
 	}
+
 	if !strings.Contains(s, "://") {
 		s = "https://" + s // le champ « Website » de GitHub est parfois saisi sans https://
 	}
+
 	u, err := url.Parse(s)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return ""
 	}
+
 	return u.String()
 }
 
@@ -293,24 +310,29 @@ var cache projectCache
 func (c *projectCache) get() []Project {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+
 	if c.list != nil && time.Now().Before(c.expires) {
 		return c.list
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), fetchTimeout)
 	defer cancel()
+
 	list, err := fetchGitHubProjects(ctx)
 	if err == nil && len(list) == 0 {
 		err = errors.New("no public repo to display")
 	}
+
 	if err != nil {
 		log.Printf("GitHub (%s) : %v", githubUser, err)
 		c.expires = time.Now().Add(retryDelay)
 		if c.list == nil {
 			c.list = loadProjects()
 		}
+
 		return c.list
 	}
+
 	log.Printf("GitHub (%s): %d loaded projects", githubUser, len(list))
 	c.list, c.expires = list, time.Now().Add(cacheTTL)
 	return c.list
@@ -324,12 +346,15 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		w.Header().Set("Allow", http.MethodGet)
 		http.Error(w, "unallowed method", http.StatusMethodNotAllowed)
+
 		return
 	}
+
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	// s-maxage : le CDN de Vercel garde la réponse 10 min (protège la limite GitHub).
 	// max-age=0 : le navigateur revérifie à chaque visite.
 	w.Header().Set("Cache-Control", "public, max-age=0, s-maxage=600, stale-while-revalidate=86400")
+
 	if err := json.NewEncoder(w).Encode(cache.get()); err != nil {
 		log.Printf("encodage JSON : %v", err)
 	}

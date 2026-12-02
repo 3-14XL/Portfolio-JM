@@ -1,11 +1,23 @@
 /* Galerie 3D de la section Projets */
 
 .tg {
+    /* Découpage vertical de la galerie, de haut en bas :
+       [indications] [--hint-gap] [zone des cartes] [--tg-bottom : légende + boutons]
+       Les cartes ne sortent jamais de leur zone : aucun chevauchement possible. */
+    --hint-top: 1.25vw;                                              /* marge au-dessus des indications */
+    --hint-h: 6vw;                                                   /* hauteur de .flip-wrap */
+    --hint-gap: 1.5rem;                                              /* espace entre les indications et la zone des cartes */
+    --scene-pad: 90px;                                               /* place au-dessus/en dessous de la carte active pour entrevoir les voisines */
+    --scene-fade: 40px;                                              /* fondu des cartes aux bords de leur zone */
+    --tg-bottom: 170px;                                              /* légende et boutons sous la zone des cartes */
+
+    --scene-top: calc(var(--hint-top) + var(--hint-h) + var(--hint-gap));
+    --scene-h: calc(var(--tg-h, 400px) + 2 * var(--scene-pad));
+
     position: relative;
 
     width: 100%;
-    height: clamp(540px, 85vh, 720px);
-    height: clamp(540px, 85svh, 720px);
+    height: calc(var(--scene-top) + var(--scene-h) + var(--tg-bottom));
 
     border-radius: 12px;
     outline: none;
@@ -26,14 +38,27 @@
     outline-offset: 4px;
 }
 
-/* Scène 3D : la perspective est posée sur le parent des cartes */
+/* Zone des cartes : entre les indications et la légende.
+   Tout ce qui dépasse est coupé, avec un fondu en haut et en bas. */
 .tg-scene {
     position: absolute;
-    inset: 0;
+
+    top: var(--scene-top);
+    left: 0;
+    right: 0;
+
+    height: var(--scene-h);
+
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom,
+        transparent, #000 var(--scene-fade), #000 calc(100% - var(--scene-fade)), transparent);
+    mask-image: linear-gradient(to bottom,
+        transparent, #000 var(--scene-fade), #000 calc(100% - var(--scene-fade)), transparent);
 
     perspective: 1400px;
-    perspective-origin: 50% 45%;
+    perspective-origin: 50% 50%;
 }
+/* La carte active est centrée dans sa zone */
 .tg-stage {
     position: absolute;
 
@@ -41,7 +66,7 @@
     width: 0;
 
     left: 50%;
-    top: 45%;
+    top: 50%;
 
     transform-style: preserve-3d;
     will-change: transform;
@@ -295,37 +320,17 @@
     outline-offset: 2px;
 }
 
-.tg-hint {
-    position: absolute;
+/* Indications au-dessus de la galerie : voir « Flip Card » dans effects.css */
 
-    left: 0;
-    right: 0;
-    top: 5px;
+/* Message affiché si les projets ne se chargent pas */
+.tg-error {
+    position: relative;
 
-    padding: 0 1rem;
-
-    pointer-events: none;
+    padding: 1rem;
 
     color: var(--tg-muted);
-    font-size: .8rem;
+    font-size: .9rem;
     text-align: center;
 
-    animation: tg-hint-pulse 1s ease-in-out infinite;
-    -webkit-animation: tg-hint-pulse 1s ease-in-out infinite;
-}
-@keyframes tg-hint-pulse {
-    0%, 100% {
-        opacity: .4;
-        transform: scale(1);
-    }
-    45%, 55% {
-        opacity: .8;
-        transform: scale(1.05);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .tg-hint {
-        animation: none;
-    }
+    z-index: 1;
 }

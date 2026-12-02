@@ -8,7 +8,6 @@
 }
 
 .avatar-wrap,
-.avatar,
 .neoBG,
 .skills,
 .hobbies {
@@ -19,11 +18,12 @@
 
 .avatar {
     box-shadow:
-        inset 4px 4px 9px var(--hardlight),
-        inset -4px -4px 9px var(--light);
+        inset 4px 4px 9px rgb(var(--hardlight)),
+        inset -4px -4px 9px rgb(var(--light));
 }
 
 .sub-icons,
+.tech-tag,
 ul.timeline::before,
 ul.timeline li::before {
     box-shadow:
@@ -31,16 +31,37 @@ ul.timeline li::before {
         -3px -3px 6px rgba(var(--hardlight), 0.9);
 }
 
-.btn-filled,
-.tech-tag {
+.btn-filled {
     box-shadow:
-        3px 3px 6px rgba(var(--shadow), 0.6),
-        -3px -3px 6px rgba(var(--hardlight), 0.9);
+        inset 5px 5px 10px rgba(var(--darkshadow), 0.6),
+        inset -5px -5px 10px rgba(var(--darklight), 0.9);
 }
 
 .dates,
-.btn {
+.btn,
+.skill-item,
+.flip-wrap,
+.flip-side {
     box-shadow:
         inset 5px 5px 10px rgba(var(--shadow), 0.6),
-        inset -5px -5px 10px rgba(var(--hardlight), 0.9);
+        inset -5px -5px 10px rgba(var(--light), 0.9);
+}
+
+.btn-filled:hover,
+.btn:hover {
+    box-shadow:
+        5px 5px 10px rgba(var(--shadow), 0.6),
+        -5px -5px 10px rgba(var(--light), 0.9);
+}
+
+.btn:hover {
+    text-shadow:
+        5px 5px 10px rgba(var(--shadow), 0.6),
+        -5px -5px 10px rgba(var(--light), 0.9);
+}
+
+.btn-filled:hover {
+    text-shadow:
+        5px 5px 10px rgba(var(--darkshadow), 0.6),
+        -5px -5px 10px rgba(var(--darklight), 0.9);
 }

@@ -1,9 +1,10 @@
 /* Galerie 3D de la section Projets : spirale, rotation libre, dérive lente, titre animé.
    Données : GET /api/projects (voir main.go). Styles : statics/css/gallery.css. */
-(() => {
+   (() => {
     'use strict';
 
     /* ---------- Configuration ---------- */
+
     const CONFIG = {
         endpoint: '/api/projects',
         cardW: 300,             // largeur d'une carte (px)
@@ -38,22 +39,28 @@
     const hint = document.getElementById('tg-hint');
 
     /* ---------- Validation des données reçues ---------- */
+
     // Seules les URL http(s) (ou les chemins du site) sont acceptées pour les liens.
     function safeHttpUrl(raw) {
         if (typeof raw !== 'string' || raw.trim() === '') return null;
+
         try {
             const u = new URL(raw, window.location.origin);
             return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : null;
+
         } catch (_) {
             return null;
         }
     }
+
     // Classes Font Awesome : lettres, chiffres, espaces et tirets uniquement.
     function safeIcon(v, fallback) {
         return (typeof v === 'string' && /^[a-z0-9 -]{1,60}$/i.test(v)) ? v : fallback;
     }
+
     function normalize(d) {
         const list = (v) => Array.isArray(v) ? v : [];
+
         return {
             title: String(d?.title ?? ''),
             subtitle: String(d?.subtitle ?? ''),
@@ -72,19 +79,28 @@
         try {
             const res = await fetch(CONFIG.endpoint, { headers: { Accept: 'application/json' } });
             if (!res.ok) throw new Error('HTTP ' + res.status);
+
             const data = await res.json();
             if (!Array.isArray(data) || data.length === 0) throw new Error('liste vide');
+
             init(data.map(normalize));
+
         } catch (err) {
-            hint.textContent = 'Impossible de charger les projets (' + err.message + '). Lance le site avec « go run main.go ».';
+            // Remplace le bloc des indications par le message d'erreur (au lieu d'effacer les 3 faces)
+            const msg = el('p', 'tg-error',
+                'Impossible de charger les projets (' + err.message + '). Lance le site avec « go run main.go ».');
+            msg.setAttribute('role', 'alert');
+            (hint.closest('.flip-wrap') || hint).replaceWith(msg);
         }
     }
 
     /* ---------- Construction d'une carte ---------- */
+
     const el = (tag, cls, text) => {
         const e = document.createElement(tag);
         if (cls) e.className = cls;
         if (text != null) e.textContent = text;
+
         return e;
     };
 
@@ -139,6 +155,7 @@
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         /* ---------- État ---------- */
+
         let p = 0;                        // position affichée le long de l'hélice (index flottant)
         let target = 0;                   // position visée
         let yaw = 0, pitch = 0;           // orientation libre affichée (radians)
@@ -158,6 +175,7 @@
         const clamp = (v) => Math.max(0, Math.min(N - 1, v));
         const clampPitch = (v) => Math.max(-CONFIG.pitchLimit, Math.min(CONFIG.pitchLimit, v));
         function goTo(i) { target = clamp(i); lastInput = performance.now(); }
+
         function resetOrbit() {
             yawT = Math.round(yawT / TAU) * TAU;      // plus court chemin : pas de tours inutiles
             pitchT = Math.round(pitchT / TAU) * TAU;
@@ -165,20 +183,24 @@
         }
 
         /* ---------- Légende animée (titre lettre par lettre + sous-titre) ---------- */
+
         let shownTitle = null;
         let pendingCaption = null;
         let captionBusy = false;
 
         function buildChars(text) {
             capTitle.textContent = '';
+
             return Array.from(text).map((c) => {
                 const mask = el('span', 'tg-ch');
                 const inner = el('span', 'tg-ch-in', c === ' ' ? ' ' : c);
                 mask.appendChild(inner);
                 capTitle.appendChild(mask);
+
                 return inner;
             });
         }
+
         function slideChars(chars, from, to, duration) {
             return Promise.all(chars.map((c, i) => c.animate(
                 [{ transform: 'translateY(' + from + ')' }, { transform: 'translateY(' + to + ')' }],
@@ -192,11 +214,13 @@
                 { duration, easing: CONFIG.titleEasing, fill: 'both' }
             ).finished;
         }
+
         // Si plusieurs changements arrivent pendant une animation, seul le dernier est affiché ensuite.
         async function setCaption(title, subtitle) {
             pendingCaption = { title, subtitle };
             if (captionBusy) return;
             captionBusy = true;
+
             try {
                 while (pendingCaption) {
                     const next = pendingCaption;
@@ -208,31 +232,39 @@
                         buildChars(next.title);
                         capSub.textContent = next.subtitle;
                         shownTitle = next.title;
+
                         continue;
                     }
                     if (shownTitle !== null) {                      // sortie : les lettres montent et disparaissent
                         const old = Array.from(capTitle.querySelectorAll('.tg-ch-in'));
+
                         await Promise.all([
                             slideChars(old, '0', '-115%', CONFIG.titleOut),
                             fadeSub(1, 0, CONFIG.titleOut)
                         ]);
                     }
+
                     capSub.textContent = next.subtitle;
                     const fresh = buildChars(next.title);           // entrée : les lettres montent depuis le bas
+
                     await Promise.all([
                         slideChars(fresh, '115%', '0', CONFIG.titleIn),
                         fadeSub(0, 1, CONFIG.titleIn)
                     ]);
+
                     shownTitle = next.title;
                 }
+
             } catch (_) {
                 if (pendingCaption) { capTitle.textContent = pendingCaption.title; capSub.textContent = pendingCaption.subtitle; }
+
             } finally {
                 captionBusy = false;
             }
         }
 
         /* ---------- Cartes ---------- */
+
         const cards = items.map((item, i) => {
             const card = buildCard(item, i, N);
             card.style.transform = 'translateY(' + ((i - (N - 1) / 2) * CONFIG.pitch) + 'px)' +
@@ -241,6 +273,7 @@
                 if (dragMoved > 6) return;                          // un glissement n'est pas un clic
                 goTo(i);
             });
+
             stage.appendChild(card);
             return card;
         });
@@ -256,8 +289,11 @@
         }
 
         /* ---------- Rendu ---------- */
+
+        const scene = stage.parentElement;                        // zone des cartes (voir .tg-scene)
+
         function render() {
-            const w = gallery.clientWidth, hh = gallery.clientHeight;
+            const w = gallery.clientWidth, hh = scene.clientHeight; // hauteur de la zone des cartes, pas de toute la galerie
             const s = Math.min(1, w / (CONFIG.cardW * 1.25));      // sur petit écran : une carte lisible, les voisines dépassent
             const ty = -(p - (N - 1) / 2) * CONFIG.pitch;
             stage.style.transform =
@@ -268,6 +304,7 @@
             const cy = Math.cos(yaw), sy = Math.sin(yaw);
             const cp = Math.cos(pitch), sp = Math.sin(pitch);
             const vh = hh / s;
+
             for (let i = 0; i < N; i++) {
                 const d = i - p;
                 const a = d * CONFIG.step;
@@ -290,8 +327,10 @@
         }
 
         /* ---------- Boucle d'animation ---------- */
+
         let last = performance.now();
         let lastP = NaN, lastYaw = NaN, lastPitch = NaN;
+
         function tick(now) {
             if (!visible) { last = now; requestAnimationFrame(tick); return; }   // rien à animer hors écran
             const dt = Math.min(0.05, (now - last) / 1000);
@@ -308,6 +347,7 @@
                     target += autoDir * CONFIG.autoSpeed * dt;
                     if (target >= N - 1) { target = N - 1; autoDir = -1; }
                     else if (target <= 0) { target = 0; autoDir = 1; }
+
                 } else if (idle > 140) {
                     target = Math.round(target);
                 }
@@ -315,6 +355,7 @@
 
             // 2) Orientation libre : inertie après le lâcher, puis retour face à l'écran
             returning = false;
+
             if (!dragging) {
                 if (Math.abs(yawV) > 0.05 || Math.abs(pitchV) > 0.05) {
                     yawT += yawV * dt;
@@ -323,6 +364,7 @@
                     if (pitchT !== np) pitchV = 0;
                     const f = Math.pow(0.04, dt);
                     yawV *= f; pitchV *= f;
+
                 } else {
                     yawV = pitchV = 0;
                     if (CONFIG.orbitReturn && now - lastOrbit > CONFIG.orbitReturnDelay) {
@@ -350,6 +392,7 @@
         }
 
         /* ---------- Entrées : attraper et faire tourner ---------- */
+
         gallery.addEventListener('pointerdown', (e) => {
             if (document.activeElement === numInput && e.target !== numInput) numInput.blur();   // valide la saisie
             if (e.target.closest('.tg-controls')) return;
@@ -360,6 +403,7 @@
             lastInput = lastOrbit = lastT;
             gallery.classList.add('dragging');
         });
+
         window.addEventListener('pointermove', (e) => {
             if (!dragging) return;
             const dx = e.clientX - lastX, dy = e.clientY - lastY;
@@ -376,8 +420,10 @@
             lastX = e.clientX; lastY = e.clientY; lastT = now;
             lastInput = lastOrbit = now;
         });
+
         function endDrag() {
             if (!dragging) return;
+
             dragging = false;
             gallery.classList.remove('dragging');
             const now = performance.now();
@@ -387,6 +433,7 @@
             lastInput = lastOrbit = now;
             setTimeout(() => { dragMoved = 0; }, 0);                // après le clic éventuel qui suit le relâchement
         }
+
         window.addEventListener('pointerup', endDrag);
         window.addEventListener('pointercancel', endDrag);
 
@@ -394,10 +441,12 @@
         gallery.addEventListener('click', (e) => {
             if (dragMoved > 6) { e.preventDefault(); e.stopPropagation(); }
         }, true);
+
         // Empêche le glisser-déposer natif des liens et images, qui interromprait la rotation.
         gallery.addEventListener('dragstart', (e) => e.preventDefault());
 
         /* ---------- Molette, clavier, boutons ---------- */
+
         // Seul le défilement horizontal (trackpad, Maj + molette) avance la galerie :
         // la molette verticale continue de faire défiler la page.
         gallery.addEventListener('wheel', (e) => {
@@ -406,6 +455,7 @@
             const unit = e.deltaMode === 1 ? 33 : 1;
             lastInput = performance.now();
             target = clamp(target + (e.deltaX * unit) / CONFIG.wheelPerCard);
+
         }, { passive: false });
 
         // Le clavier ne s'applique que lorsque la galerie a le focus : la page garde ses flèches.
@@ -413,10 +463,12 @@
             if (e.target === numInput) {
                 if (e.key === 'Enter') numInput.blur();                                     // le blur valide la saisie
                 else if (e.key === 'Escape') { numInput.value = String(Math.round(p) + 1); numInput.blur(); }
+
                 return;
             }
             if (e.altKey || e.ctrlKey || e.metaKey) return;                                 // laisse passer Alt+← (retour), etc.
             const cur = Math.round(p);                                                      // la carte que l'on voit, pas la position visée
+
             switch (e.key) {
                 case 'ArrowRight': case 'ArrowDown': goTo(cur + 1); break;
                 case 'ArrowLeft': case 'ArrowUp': goTo(cur - 1); break;
@@ -424,15 +476,19 @@
                 case 'End': goTo(N - 1); break;
                 default: return;
             }
+
             e.preventDefault();
         });
+
         document.getElementById('tg-prev').addEventListener('click', () => goTo(Math.round(p) - 1));
         document.getElementById('tg-next').addEventListener('click', () => goTo(Math.round(p) + 1));
 
         // Pause / lecture du défilement automatique
         const autoBtn = document.getElementById('tg-auto');
+
         if (!CONFIG.autoplay || reduceMotion) {
             autoBtn.hidden = true;
+
         } else {
             const syncAutoBtn = () => {
                 autoBtn.textContent = playing ? '⏸' : '▶';
@@ -440,11 +496,13 @@
                 autoBtn.setAttribute('aria-label',
                     playing ? 'Mettre en pause le défilement automatique' : 'Reprendre le défilement automatique');
             };
+
             autoBtn.addEventListener('click', () => {
                 playing = !playing;
                 lastInput = performance.now();
                 syncAutoBtn();
             });
+
             syncAutoBtn();
         }
 

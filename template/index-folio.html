@@ -1,17 +1,24 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portfolio Concepteur / Développeur | Johann Maugis</title>
-    <link rel="stylesheet" href="./../statics/css/colors.css" />
-    <link rel="stylesheet" href="./../statics/css/core.css" />
-    <link rel="stylesheet" href="./../statics/css/effects.css" />
-    <link rel="stylesheet" href="./../statics/css/folio-styles.css" />
-    <link rel="stylesheet" href="./../statics/css/fonts.css" />
-    <link rel="stylesheet" href="./../statics/css/neuromorphism.css" />
-    <link rel="stylesheet" href="./../statics/css/gallery.css" />
+
+    <!-- Applique le bon thème avant l'affichage : évite un flash clair pour les systèmes en mode sombre -->
+    <script>
+        document.documentElement.dataset.theme =
+            window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    </script>
+
+    <link rel="stylesheet" href="/statics/css/colors.css" />
+    <link rel="stylesheet" href="/statics/css/core.css" />
+    <link rel="stylesheet" href="/statics/css/fonts.css" />
+    <link rel="stylesheet" href="/statics/css/dark-mode.css" />
+    <link rel="stylesheet" href="/statics/css/effects.css" />
+    <link rel="stylesheet" href="/statics/css/folio-styles.css" />
+    <link rel="stylesheet" href="/statics/css/neuromorphism.css" />
+    <link rel="stylesheet" href="/statics/css/gallery.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -20,13 +27,36 @@
         <!-- Header -->
         <header>
             <div class="logo">&lt;Dev/&gt;</div>
-            <nav>
-                <ul>
-                    <li><a href="#about">À propos</a></li>
-                    <li><a href="#projects">Projets</a></li>
-                    <li><a href="#contact">Contact</a></li>
-                </ul>
-            </nav>
+            <div class="menu-container">
+                <nav>
+                    <ul>
+                        <li><a href="#about">À propos</a></li>
+                        <li><a href="#projects">Projets</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </nav>
+                <div class="toggle-container">
+                    <div class="toggle-title" id="toggle-title">Mode sombre</div>
+                    <div class="toggle" id="toggle" role="radiogroup" aria-labelledby="toggle-title" data-mode="auto">
+                        <div class="knob-track" aria-hidden="true">
+                            <span class="knob-icon icon-off"><i class="fa-solid fa-sun"></i></span>
+                            <span class="knob-icon icon-auto"><i class="fa-solid fa-circle-half-stroke"></i></span>
+                            <span class="knob-icon icon-on"><i class="fa-solid fa-moon"></i></span>
+                        </div>
+                        <div class="label-text" aria-hidden="true">
+                            <span class="label text-off">OFF</span>
+                            <span class="label text-auto">AUTO</span>
+                            <span class="label text-on">ON</span>
+                        </div>
+                        <!-- Zones cliquables, utilisables au clavier (flèches) -->
+                        <div class="toggle-zones">
+                            <button type="button" class="toggle-zone" role="radio" data-value="light" aria-checked="false" aria-label="Désactivé (thème clair)"></button>
+                            <button type="button" class="toggle-zone" role="radio" data-value="auto" aria-checked="true" aria-label="Automatique (suit le système)"></button>
+                            <button type="button" class="toggle-zone" role="radio" data-value="dark" aria-checked="false" aria-label="Activé (thème sombre)"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </header>
 
         <!-- Hero Section -->
@@ -35,8 +65,8 @@
             <h1><span class="paper-title">Johann Maugis.</span><br /><span class="glitch">Concepteur / Développeur d'applications.</span></h1>
             <p class="hero-delayed-copy">Développeur fullstack en devenir, spécialisé dans la création d'expériences numériques exceptionnelles. Actuellement, je me concentre sur la construction de produits accessibles pour faciliter le quotidien.</p>
             <div class="hero-actions">
-                <a href="#projects" class="btn-filled">Voir mes projets</a>
-                <a href="https://github.com/3-14XL" target="_blank" class="btn" style="margin-left: 1rem;"><i class="fab fa-github"></i> GitHub</a>
+                <a href="#projects" class="btn-filled" data-tag="self"><span>Mes projets</span></a>
+                <a href="https://github.com/3-14XL" target="_blank" rel="noopener noreferrer" class="btn"><span><i class="fab fa-github"></i> GitHub</span></a>
             </div>
         </section>
 
@@ -44,23 +74,31 @@
         <section id="about" class="section">
             <h2 class="section-title">Compétences</h2>
             <div class="skills-grid">
-                <div class="skill-item"><span>JavaScript</span></div>
-                <div class="skill-item"><span>React / Next.js</span></div>
-                <div class="skill-item"><span>Node.js</span></div>
-                <div class="skill-item"><span>TypeScript</span></div>
-                <div class="skill-item"><span>Python</span></div>
-                <div class="skill-item"><span>Git & GitHub</span></div>
-                <div class="skill-item"><span>SQL / NoSQL</span></div>
+                <div class="skill-item"><span>C</span></div>
                 <div class="skill-item"><span>Docker</span></div>
+                <div class="skill-item"><span>Git & GitHub</span></div>
+                <div class="skill-item"><span>Golang</span></div>
+                <div class="skill-item"><span>HTML / CSS</span></div>
+                <div class="skill-item"><span>JavaScript</span></div>
+                <div class="skill-item"><span>Node.js</span></div>
+                <div class="skill-item"><span>Python</span></div>
+                <div class="skill-item"><span>React / Next.js</span></div>
+                <div class="skill-item"><span>SQL / NoSQL</span></div>
             </div>
         </section>
 
         <!-- Projects -->
         <section id="projects" class="section">
-            <h2 class="section-title">Projets</h2>
+            <h2 class="section-title">Projets récents</h2>
             <!-- Galerie 3D des projets -->
             <div class="tg" id="tg" tabindex="0" role="region" aria-roledescription="carrousel" aria-label="Projets">
-                <p class="tg-hint" id="tg-hint">Attrape la galerie en tornade pour la faire tourner.<br />Utilise les fèches du clavier ou les boutons pour avancer</p>
+                <div class="flip-wrap">
+                    <div class="tg-hint" id="tg-hint">
+                        <div class="flip-side front"><p>Attrape la galerie en tornade pour la faire tourner et sélectionner.</p></div>
+                        <div class="flip-side middle"><p>Utilise les flèches du clavier et les boutons pour naviguer.</p></div>
+                        <div class="flip-side back"><p>Entre le numéro du projet pour le sélectionner directement.</p></div>
+                    </div>
+                </div>
                 <div class="tg-scene">
                     <div class="tg-stage" id="tg-stage"></div>
                 </div>
@@ -85,26 +123,27 @@
         </section>
 
         <!-- Contact -->
-        <section id="contact" class="section" style="text-align: center; max-width: 600px; margin: 0 auto;">
-            <h2 class="section-title" style="margin: 0 auto 2rem auto;">Contactez-moi</h2>
-            <p style="color: var(--text-secondary); margin-bottom: 2rem;">
-                Je suis actuellement à la recherche de nouvelles opportunités. Que vous ayez une question ou juste envie de dire bonjour, ma boîte de réception est toujours ouverte !
+        <section id="contact" class="section">
+            <h2 class="section-title">Contactez-moi</h2>
+            <p>
+                Je suis actuellement à la recherche de nouvelles opportunités.<br />Que vous ayez une question ou juste envie de dire bonjour, ma boîte de réception est toujours ouverte !
             </p>
-            <a href="mailto:johann.maugis@gmail.com" class="btn-filled">Me contacter</a>
+            <a href="mailto:johann.maugis@gmail.com" class="btn-filled" data-tag="self"><span>Me contacter</span></a>
         </section>
 
         <!-- Footer -->
         <footer>
             <div>
-                <a href="https://github.com/" target="_blank"><i class="fab fa-github fa-lg"></i></a>
-                <a href="https://linkedin.com/" target="_blank"><i class="fab fa-linkedin fa-lg"></i></a>
+                <a href="https://github.com/3-14XL" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github fa-lg" aria-hidden="true"></i></a>
+                <!-- TODO : URL de profil LinkedIn -->
+                <a href="https://linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a>
             </div>
             <p>Conçu et développé par Johann Maugis &copy;2026</p>
         </footer>
     </div>
 
-    <script src="./../statics/js/folio-scripts.js"></script>
-    <script src="./../statics/js/hero-effects.js"></script>
-    <script src="./../statics/js/gallery.js"></script>
+    <script src="/statics/js/folio-scripts.js"></script>
+    <script src="/statics/js/hero-effects.js"></script>
+    <script src="/statics/js/gallery.js"></script>
 </body>
 </html>

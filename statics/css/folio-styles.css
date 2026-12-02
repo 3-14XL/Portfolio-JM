@@ -1,8 +1,23 @@
+/* Ancres de navigation : la section s'arrête sous le header fixe
+   (--header-h est mesurée par folio-scripts.js ; 8rem en attendant) */
+   html {
+    scroll-padding-top: calc(var(--header-h, 8rem));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
 body {
     overflow-x: hidden;
 }
 
-/* Layout */
+/**********
+ * Layout *
+ **********/
+
 .container {
     max-width: 1200px;
 
@@ -11,16 +26,20 @@ body {
 }
 
 header {
+    --nav-gap: 2rem;
+
     display: flex;
     position: fixed;
 
     justify-content: space-between;
     align-items: center;
 
-    top: 0;
     left: 0;
-    width: 90%;
-    padding: 2rem 0 1rem 0;
+    top: 0;
+
+    width: 100%;
+
+    padding: 2rem 0 2.5rem 0;
 
     background: rgb(var(--bg-color));
 
@@ -38,21 +57,50 @@ header {
     animation: none;
 }
 
+.menu-container {
+    right: 12.5vw;
+}
+
+/**************
+ * Navigation *
+ **************/
+
 nav {
     margin-left: auto;
 }
 
 nav ul {
     display: flex;
-    gap: 2rem;
+    gap: var(--nav-gap);
+}
+
+nav a {
+    display: inline-block;
+    
+    color: rgb(var(--item-secondary));
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    
+    overflow: visible;
+    pointer-events: auto;
+
+    transition: all 0.3s ease-in-out;
 }
 
 nav a:hover {
-    color: rgb(var(--item-primary));
+    font-weight: 700;
+    text-decoration: overline underline;
+    text-underline-offset: 5px;
+
+    transform: scale(1.05);
+    -webkit-transform: scale(1.05);
 }
 
-/* Hero Section */
-.hero {
+/****************
+ * Hero Section *
+ ****************/
+
+ .hero {
     display: flex;
     flex-direction: column;
 
@@ -74,7 +122,7 @@ nav a:hover {
     position: relative;
     margin-bottom: 1rem;
 
-    color: rgb(var(--title-primary));
+    color: rgb(var(--title-primary)) !important;
     font-size: clamp(3.5rem, 6vw, 5rem);
     font-weight: 700;
     line-height: 1.5;
@@ -85,9 +133,7 @@ nav a:hover {
     position: relative;
     visibility: hidden;
 
-    text-shadow:
-        .375vw .375vw 1vw
-        rgba(var(--hardshadow), .2);
+    text-shadow: .375vw .375vw 1vw rgba(var(--hardshadow), .2);
 }
 
 .hero h1 .paper-title.animate-in {
@@ -109,7 +155,7 @@ nav a:hover {
 
     width: max-content;
 
-    color: rgb(var(--title-thirdary));
+    color: rgb(var(--title-thirdary)) !important;
     text-shadow: none;
     white-space: pre;
 
@@ -135,6 +181,14 @@ nav a:hover {
 .hero h1 .paper-title.animate-in .paper-shadow-letter {
     animation: paper-letter-in .9s cubic-bezier(.2, .75, .25, 1) both;
     animation-delay: calc(var(--letter-index) * 85ms);
+}
+
+.hero h1 .paper-title.animate-in .paper-title-letter {
+    color: rgb(var(--title-primary)) !important;
+}
+
+.hero h1 .paper-title.animate-in .paper-shadow-letter {
+    color: rgb(var(--title-thirdary)) !important;
 }
 
 @keyframes paper-letter-in {
@@ -189,23 +243,10 @@ nav a:hover {
     text-shadow: none;
 }
 
-/* Intro sequence: a black light point expands into the heading with a glitch. */
+/* Intro sequence: a black light point expands into the heading with a glitch.
+   (animation hero-glitch-appear : voir effects.css) */
 .hero h1 .waiting-for-title {
     visibility: hidden;
-}
-
-.hero h1 .glitch.glitch-appear {
-    transform-origin: center;
-    animation: hero-glitch-appear 700ms steps(1, end) both;
-}
-
-@keyframes hero-glitch-appear {
-    0% { transform: scaleY(.01); }
-    20% { transform: scaleY(.35); }
-    38% { transform: scaleY(.7) translateX(-3px); }
-    55% { transform: scaleY(.88) translateX(3px); }
-    72% { transform: scaleY(1.03) translateX(-1px); }
-    100% { transform: scaleY(1); }
 }
 
 .hero p {
@@ -220,47 +261,53 @@ nav a:hover {
     text-justify: distribute;
 }
 
-.btn {
+.btn,
+.btn-filled {
     display: inline-block;
+
     padding: 0.75rem 1.5rem;
 
     border: 1px solid rgb(var(--item-secondary));
     border-radius: 4px;
 
-    color: rgb(var(--item-secondary));
     font-weight: 600;
 
-    transition: all 0.3s ease;
+    transition: all 0.3s ease-in-out;
 }
 
-.btn:hover {
-    box-shadow:
-        3px 3px 6px rgba(var(--shadow), 0.6),
-        -3px -3px 6px rgba(var(--hardlight), 0.9);
+.btn {
+    color: rgb(var(--item-secondary));
+}
+
+.hero-actions .btn {
+    margin-left: 1rem;
 }
 
 .btn-filled {
-    display: inline-block;
-    padding: 0.75rem 1.5rem;
-
-    border: 1px solid rgb(var(--item-secondary));
-    border-radius: 4px;
 
     background-color: rgb(var(--item-secondary));
 
-    color: rgb(var(--item-thirdary));
-    font-weight: 600;
+    color: rgb(var(--text-fifthary));
 
-    transition: all 0.3s ease;
+    overflow: visible;
 }
 
-.btn-filled:hover {
-    box-shadow:
-        inset 5px 5px 10px rgba(var(--shadow), 0.6),
-        inset -5px -5px 10px rgba(var(--hardshadow), 0.9);
+.btn-filled span,
+.btn span {
+    display: inline-block;
+    transition: transform 0.3s ease;
 }
 
-/* Skills Section */
+.btn-filled:hover span,
+.btn:hover span {
+    transform: scale(1.05);
+    -webkit-transform: scale(1.05);
+}
+
+/******************
+ * Skills Section *
+ ******************/
+
 .section {
     padding: 3rem 0 2rem 0;
 }
@@ -268,7 +315,8 @@ nav a:hover {
 .section-title {
     display: inline-block;
     position: relative;
-    margin-bottom: 1rem;
+
+    margin-bottom: 2.5rem;
 
     font-size: 2rem;
 }
@@ -297,7 +345,7 @@ nav a:hover {
 .skill-item {
     padding: 1rem;
 
-    background-color: var(--card-bg);
+    background-color: rgb(var(--card-bg));
 
     border: 1px solid transparent;
     border-radius: 8px;
@@ -312,7 +360,10 @@ nav a:hover {
     transition: border-color 0.3s;
 }
 
-/* Projects Section */
+/********************
+ * Projects Section *
+ ********************/
+
 .projects-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -342,12 +393,8 @@ nav a:hover {
 .project-card:hover {
     box-shadow: 0 10px 20px rgba(0,0,0,0.2);
 
-    transform:
-        translateY(-5px),
-        scale(1.1);
-    -webkit-transform:
-        translateY(-5px),
-        scale(1.1);
+    transform: translateY(-5px) scale(1.1);
+    -webkit-transform: translateY(-5px) scale(1.1);
 
     z-index: 99;
 }
@@ -359,23 +406,18 @@ nav a:hover {
     justify-content: center;
 
     height: 200px;
-
-    background:
-        rgb(var(--lightgolden))
-        linear-gradient(
-            135deg,
-            rgb(var(--lightgolden)),
-            rgba(var(--darkgolden), .5),
-            rgba(var(--darkgolden), .7),
-            rgba(var(--darkgolden), .9),
-            rgb(var(--darkgolden))
-        );
+    background-color: rgb(var(--bg-color-image));
 
     color: rgb(var(--text-secondary));
     font-family: var(--font-mono);
 }
 
 .project-icon {
+    background: var(--BgGradient);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+
     color: rgb(var(--bg-color-buble));
     font-size: 3rem;
 }
@@ -414,13 +456,14 @@ nav a:hover {
 .tech-tag {
     padding: 0.25rem 0.5rem;
 
-    background: rgb(var(--item-primary));
+    background: rgb(var(--lightgolden));
 
     border-radius: 4px;
 
-    color: rgb(var(--item-thirdary));
+    color: rgb(var(--text-tag));
     font-family: var(--font-mono);
     font-size: 0.75rem;
+    font-weight: 600;
 }
 
 .project-links {
@@ -440,14 +483,39 @@ nav a:hover {
     color: var(--accent);
 }
 
-/* Footer */
+/*******************
+ * Contact Section *
+ *******************/
+
+#contact {
+    max-width: 600px;
+
+    margin: 0 auto;
+
+    text-align: center;
+}
+
+#contact .section-title {
+    margin: 0 auto 2rem auto;
+}
+
+#contact p {
+    margin-bottom: 2rem;
+
+    color: rgb(var(--text-secondary));
+}
+
+/**********
+ * Footer *
+ **********/
+
 footer {
     margin-top: 4rem;
     padding: 3rem 0;
 
-    border-top: 1px solid var(--card-bg);
+    border-top: 1px solid rgb(var(--card-bg));
 
-    color: var(--text-secondary);
+    color: rgb(var(--text-secondary));
     font-size: 0.9rem;
     text-align: center;
 }
@@ -460,14 +528,15 @@ footer a {
     margin: 0 10px;
 }
 
-/* Responsive */
+/**************
+ * Responsive *
+ **************/
+
 @media (max-width: 768px) {
     header {
+        --nav-gap: 1rem;
+
         flex-direction: column;
-        gap: 1rem;
-    }
-    
-    nav ul {
         gap: 1rem;
     }
 

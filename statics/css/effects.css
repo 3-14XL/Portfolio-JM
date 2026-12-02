@@ -1,8 +1,12 @@
 :root {
     /* Glitch Effect Colors */
-    --ink: currentColor;
-    --ink-2: #FF4FD8;
-    --ink-3: #4FF8FF;
+    --ink-2: #ff00c1;
+    --ink-3: #3498db;
+
+    /* Foil effect : texture de paillettes et sa taille.
+       Remplace « none » par url("/statics/images/glitter.png") si tu as une image. */
+    --glitter: none;
+    --glittersize: 25%;
 }
 
 /*******************
@@ -101,7 +105,7 @@
 
     background: radial-gradient(
         circle at 50% 0%,
-        var(--silver),
+        rgb(var(--silver)),
         transparent
         );
 
@@ -116,13 +120,13 @@
  * Foil Effect *
  ***************/
 
- .shine {
+.shine {
     opacity: .1;
-    background-image: 
+    background-image:
         linear-gradient(
             -45deg,
-            var(--red),
-            var(--blue-lagoon)
+            rgb(var(--red)),
+            rgb(var(--bluelagoon))
         ),
         var(--glitter),
         linear-gradient(
@@ -130,32 +134,32 @@
             rgb(var(--red)),
             rgb(var(--orange)),
             rgb(var(--green)),
-            rgb(var(--blue-lagoon)),
-            rgb(var(--blue-lagoon)),
-            rgb(var(--soft-black)),
+            rgb(var(--bluelagoon)),
+            rgb(var(--bluelagoon)),
+            rgb(var(--softblack)),
             rgb(var(--purple)),
             rgb(var(--red)),
             rgb(var(--orange)),
             rgb(var(--green)),
-            rgb(var(--blue-lagoon)),
-            rgb(var(--blue-lagoon)),
-            rgb(var(--soft-black)),
+            rgb(var(--bluelagoon)),
+            rgb(var(--bluelagoon)),
+            rgb(var(--softblack)),
             rgb(var(--purple)),
             rgb(var(--red)),
             rgb(var(--orange)),
             rgb(var(--green)),
-            rgb(var(--blue-lagoon)),
-            rgb(var(--blue-lagoon)),
-            rgb(var(--soft-black)),
+            rgb(var(--bluelagoon)),
+            rgb(var(--bluelagoon)),
+            rgb(var(--softblack)),
             rgb(var(--purple)),
             rgb(var(--red))
         );
     background-blend-mode: luminosity, soft-light;
-    background-size: 
+    background-size:
         200% 200%,
         var(--glittersize) var(--glittersize),
         400% 400%;
-    background-position: 
+    background-position:
         calc(25% + (50% * var(--pointer-from-left))) calc(25% + (50% * var(--pointer-from-top))),
         center center,
         calc(25% + (var(--pointer-x) / 2)) calc(25% + (var(--pointer-y) / 2));
@@ -165,38 +169,38 @@
 
     z-index: 3;
 }
-  
+
 .shine::after {
     content: "";
 
     position: absolute;
     inset: 0;
 
-    background-image: 
+    background-image:
         var(--glitter),
         linear-gradient(
             -60deg,
             rgb(var(--red)),
             rgb(var(--orange)),
             rgb(var(--green)),
-            rgb(var(--blue-lagoon)),
-            rgb(var(--blue-lagoon)),
-            rgb(var(--soft-black)),
-            rgb(var(--purple)), 
-            rgb(var(--red)),
-            rgb(var(--orange)),
-            rgb(var(--green)),
-            rgb(var(--blue-lagoon)),
-            rgb(var(--blue-lagoon)),
-            rgb(var(--soft-black)),
+            rgb(var(--bluelagoon)),
+            rgb(var(--bluelagoon)),
+            rgb(var(--softblack)),
             rgb(var(--purple)),
             rgb(var(--red)),
             rgb(var(--orange)),
             rgb(var(--green)),
-            rgb(var(--blue-lagoon)),
-            rgb(var(--blue-lagoon)),
-            rgb(var(--soft-black)),
-            rgb(var(--purple)), 
+            rgb(var(--bluelagoon)),
+            rgb(var(--bluelagoon)),
+            rgb(var(--softblack)),
+            rgb(var(--purple)),
+            rgb(var(--red)),
+            rgb(var(--orange)),
+            rgb(var(--green)),
+            rgb(var(--bluelagoon)),
+            rgb(var(--bluelagoon)),
+            rgb(var(--softblack)),
+            rgb(var(--purple)),
             rgb(var(--red))
         );
     background-blend-mode: soft-light;
@@ -245,7 +249,7 @@
     width: 100%;
 
     opacity: 0;
-    
+
     filter: brightness(3.5) contrast(1);
     transition: opacity 0.2s ease-out;
     -webkit-transition: opacity 0.2s ease-out;
@@ -253,9 +257,9 @@
 }
 
 .glare {
-    background-image: 
-        radial-gradient( 
-            farthest-corner circle at var(--pointer-x) var(--pointer-y), 
+    background-image:
+        radial-gradient(
+            farthest-corner circle at var(--pointer-x) var(--pointer-y),
             rgb(var(--thingrey)),
             rgba(var(--smoothygrey), 0.25) 30%,
             rgb(var(--hardgrey)) 120%
@@ -300,69 +304,6 @@
  * Rotating Border effect *
  **************************/
 
-/*.ring {
-    position: relative;
-
-    overflow: hidden;
-
-    animation: in 0.4s backwards;
-    -webkit-animation: in 0.4s backwards;
-
-    animation-delay: calc(sibling-index() * 60ms);
-    -webkit-animation-delay: calc(sibling-index() * 60ms);
-
-    transition: 0.2s;
-    -webkit-transition: 0.2s;
-
-    z-index: 7;
-}
-
-.ring::before {
-    content: "";
-
-    position: absolute;
-
-    padding: 0.7vw;
-
-    left: -50%;
-    top: -50%;
-
-    height: 200%;
-    width: 200%;
-
-    background:
-        conic-gradient(
-            transparent,
-            transparent,
-            transparent,
-            rgba(var(--smoothypink), 0.2)
-        );
-
-    animation: rotate 3s linear infinite;
-    -webkit-animation: rotate 3s linear infinite;
-
-    z-index: 8;
-}
-
-.ring::after {
-    content: "";
-
-    position: absolute;
-
-    top: 0.3vw;
-
-    height: calc(100% - 0.6vw);
-    width: calc(100% - 0.6vw);
-
-    border-radius: inherit;
-    background: rgb(var(--brightwhite));
-
-    transition: 0.2s;
-    -webkit-transition: 0.2s;
-
-    z-index: 9;
-}*/
-
 @property --angle {
     syntax: "<angle>";
     initial-value: 0deg;
@@ -370,14 +311,20 @@
 }
 
 .ring2::after {
-    height: 100%;
-    width: 100%;
+    content: "";            /* sans content, le pseudo-élément n'existe pas */
+
+    position: absolute;
+    inset: 0;
+
+    border-radius: inherit;
     background-image:
         conic-gradient(from var(--angle),
         transparent,
         rgba(var(--white), .5),
         transparent);
+
     animation: 1s spin linear infinite;
+
     z-index: 10;
 }
 
@@ -388,6 +335,29 @@
     to {
         --angle: 360deg;
     }
+}
+
+/*******************
+ * Typing cursor   *
+ * (hero-effects.js) *
+ *******************/
+
+.typing-cursor {
+    display: inline-block;
+
+    height: 1em;
+    width: 0.65em;
+
+    margin-left: 0.08em;
+
+    vertical-align: text-bottom;
+    background: currentColor;
+
+    animation: typing-cursor-blink 0.8s steps(2, start) infinite;
+}
+
+@keyframes typing-cursor-blink {
+    to { visibility: hidden; }
 }
 
 /*****************
@@ -425,8 +395,6 @@
     width: 10px;
     height: 10px;
 
-    color: rgb(var(--hardshadow)) !important;
-
     background: rgb(var(--hardshadow)) !important;
     box-shadow:
         0 0 10px rgb(var(--hardshadow)),
@@ -449,25 +417,12 @@
 
 .unshrink-from-center {
     opacity: 1 !important;
-    
+
     clip-path: inset(100% 100%) !important;
     -webkit-clip-path: inset(100% 100%) !important;
     transition:
-        clip-path 0.5s cubic-bezier(0.7, 0, 0.3, 1)
+        clip-path 0.5s cubic-bezier(0.7, 0, 0.3, 1),
         -webkit-clip-path 0.5s cubic-bezier(0.7, 0, 0.3, 1) !important;
-}
-
-.glitch:not(.glitch-appear) {
-    opacity: 1 !important;
- 
-    clip-path: none !important;
-    -webkit-clip-path: none !important;
-}
-
-.glitch.glitch-appear {
-    animation: hero-glitch-appear 200ms steps(1, end) both;
-    -webkit-animation: hero-glitch-appear 200ms steps(1, end) both;
-    transform-origin: center;
 }
 
 .glitch {
@@ -477,19 +432,44 @@
     -webkit-clip-path: inset(0) !important;
 }
 
+.glitch:not(.glitch-appear) {
+    clip-path: none !important;
+    -webkit-clip-path: none !important;
+}
+
+.glitch.glitch-appear {
+    animation: hero-glitch-appear 700ms steps(1, end) both;
+    -webkit-animation: hero-glitch-appear 700ms steps(1, end) both;
+    transform-origin: center;
+}
+
+/* Les deux copies décalées du texte (data-text est rempli par hero-effects.js) */
 .glitch::before,
 .glitch::after {
-    align-self: end;
+    content: attr(data-text);
+    position: absolute;
 
-    animation: glitch-effect steps(2, end) infinite;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    animation: glitch-effect 2s infinite;
+    -webkit-animation: glitch-effect 2s infinite;
+
+    z-index: -1;
 }
 
 .glitch::before {
-    animation-delay: 680ms;
+    color: var(--ink-2);
+
+    animation-delay: .5s;
+    -webkit-animation-delay: .5s;
 }
 
 .glitch::after {
-    animation-delay: 650ms;
+    color: var(--ink-3);
 }
 
 @keyframes hero-glitch-appear {
@@ -501,27 +481,53 @@
     100% { transform: scaleY(1); }
 }
 
+@keyframes glitch-effect {
+    0% {
+        left: -2px;
+        top: -2px;
+    }
+    25% {
+        left: 2px;
+        top: 0;
+    }
+    50% {
+        left: -1px;
+        top: 2px;
+    }
+    75% {
+        left: 1px;
+        top: -1px;
+    }
+    100% {
+        left: 0;
+        top: -2px;
+    }
+}
+
 /****************
  * Stomp effect *
  ****************/
 
 .skill-item {
-    animation: stomp .1s forwards, fadeIn .3s ease forwards;
-    -webkit-animation: stomp .1s forwards, fadeIn .3s ease forwards;
     transition: none;
     -webkit-transition: none;
+}
+
+.skill-item.active {
+    animation: stomp .1s var(--delay, 0s) forwards, fadeIn .3s ease var(--delay, 0s) forwards;
+    -webkit-animation: stomp .1s var(--delay, 0s) forwards, fadeIn .3s ease var(--delay, 0s) forwards;
 }
 
 @keyframes stomp {
     from {
         box-shadow:
             inset 5px 5px 10px rgba(var(--shadow), 0.6),
-            inset -5px -5px 10px rgba(var(--hardlight), 0.9);
+            inset -5px -5px 10px rgba(var(--light), 0.9);
     }
     to {
         box-shadow:
             inset 5px 5px 10px rgba(var(--shadow), 0.6),
-            inset -5px -5px 10px rgba(var(--hardlight), 0.9);
+            inset -5px -5px 10px rgba(var(--light), 0.9);
     }
 }
 
@@ -531,18 +537,21 @@
         visibility: hidden;
     }
     25% {
-        opacity: 0.25;
         transform: translateX(-5px);
+
+        opacity: 0.25;
         visibility: visible;
     }
     50% {
-        opacity: 0.5;
         transform: translateX(5px);
+
+        opacity: 0.5;
         visibility: visible;
     }
     75% {
-        opacity: 0.75;
         transform: translateX(-5px);
+
+        opacity: 0.75;
         visibility: visible;
     }
     100% {
@@ -553,9 +562,13 @@
 
 .skill-item span {
     display: inline-block;
-    animation: shake .1s ease;
-    -webkit-animation: shake .1s ease;
+
     opacity: 1;
+}
+
+.skill-item.active span {
+    animation: shake .1s ease var(--delay, 0s);
+    -webkit-animation: shake .1s ease var(--delay, 0s);
 }
 
 @keyframes shake {
@@ -568,4 +581,101 @@
     75% { transform: translateX(10px) rotate(-5deg) scale(1.1); }
     90% { transform: translateX(-10px) rotate(-5deg); }
     100% { transform: translateX(0); }
+}
+
+/*************
+ * Flip Card *
+ *************/
+
+.flip-wrap {
+    --flip-gap: .5vw;                 /* écart entre flip-wrap et tg-hint, identique sur les 4 côtés */
+
+    height: var(--hint-h, 6vw);       /* --hint-h et --hint-top : voir .tg dans gallery.css */
+    width: 37vw;
+
+    margin: var(--hint-top, 1.25vw) auto 0;
+    padding: var(--flip-gap);         /* tg-hint remplit l'intérieur : même écart partout */
+
+    border-radius: 8px;
+ }
+
+#tg-hint {
+    position: relative;
+
+    --depth: calc(var(--hint-h, 6vw) - 2 * var(--flip-gap)); /* hauteur réelle d'une face (sert à la profondeur 3D) */
+    height: 100%;
+    width: 100%;
+
+    font-size: .8rem;
+    text-align: center;
+
+    pointer-events: none;
+
+    /* Les faces sont avancées vers l'écran (translateZ), ce qui les grossissait
+       avec la perspective et mangeait l'écart sur les côtés.
+       translateZ(-…) recule le prisme pour que la face visible garde sa taille exacte. */
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transform: perspective(62.5vw) translateZ(calc(var(--depth) * -.2887)) rotateX(-120deg);
+    -webkit-transform: perspective(62.5vw) translateZ(calc(var(--depth) * -.2887)) rotateX(-120deg);
+    animation: fadeIn .3s ease var(--delay, 0s), flip 10s ease-in-out infinite;
+    -webkit-animation: fadeIn .3s ease var(--delay, 0s), flip 10s ease-in-out infinite;
+}
+
+@keyframes flip {
+    0%, 27.33%     { transform: perspective(62.5vw) translateZ(calc(var(--depth) * -.2887)) rotateX(-120deg); }
+    33.33%, 60.67% { transform: perspective(62.5vw) translateZ(calc(var(--depth) * -.2887)) rotateX(-240deg); }
+    66.67%, 94%    { transform: perspective(62.5vw) translateZ(calc(var(--depth) * -.2887)) rotateX(-360deg); }
+    100%           { transform: perspective(62.5vw) translateZ(calc(var(--depth) * -.2887)) rotateX(-480deg); }
+}
+
+.flip-side {
+    display: flex;
+    position: absolute;
+
+    align-items: center;
+    justify-content: center;
+
+    height: 100%;
+    width: 100%;
+
+    padding: 1vw;
+
+    background-color: rgb(var(--card-bg));
+    border: 1px solid rgb(var(--item-thirdary));
+    border-radius: 8px;
+
+    color: rgb(var(--silver));
+
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+#tg-hint p {
+    animation: pulse 3.33s ease-in-out infinite running, blink 1s linear infinite running;
+    -webkit-animation: pulse 3.33s ease-in-out infinite running, blink 1s linear infinite running;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); color: rgba(var(--text-fourthary), .3); font-weight: 400; }
+    10%, 80% { transform: scale(1.1); color: rgba(var(--text-fourthary), .6); font-weight: 500; }
+}
+
+@keyframes blink {
+    50% { color: rgb(var(--item-secondary)); opacity: .8; }
+}
+
+.front {
+    transform: rotateX(120deg) translateZ(calc(var(--depth) * .2887));
+    -webkit-transform: rotateX(120deg) translateZ(calc(var(--depth) * .2887));
+}
+
+.middle {
+    transform: rotateX(240deg) translateZ(calc(var(--depth) * .2887));
+    -webkit-transform: rotateX(240deg) translateZ(calc(var(--depth) * .2887));
+}
+
+.back {
+    transform: translateZ(calc(var(--depth) * .2887));
+    -webkit-transform: translateZ(calc(var(--depth) * .2887));
 }

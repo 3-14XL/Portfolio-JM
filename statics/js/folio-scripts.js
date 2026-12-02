@@ -1,48 +1,37 @@
-// Smooth scrolling for anchor links
+// Hauteur du header fixe → variable CSS --header-h
+// Le défilement doux et le décalage sous le header sont gérés en CSS
+// (scroll-behavior + scroll-padding-top dans folio-styles.css) : les liens #ancre restent natifs.
 
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        document.querySelector(this.getAttribute('href')).scrollIntoView({
-            behavior: 'smooth'
-        });
-    });
-});
+const header = document.querySelector("header");
 
-// Simple animation on scroll
+if (header) {
+    const setHeaderHeight = () => {
+        document.documentElement.style.setProperty("--header-h", `${header.offsetHeight}px`);
+    };
 
-const observerOptions = {
-    threshold: 0.1
-};
+    setHeaderHeight();
 
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.style.opacity = '1';
-            entry.target.style.transform = 'translateY(0)';
-        }
-    });
-}, observerOptions);
-
-document.querySelectorAll('.project-card, .skill-item').forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(20px)';
-    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-    observer.observe(el);
-});
+    // Se met à jour si le header change de taille (polices chargées, responsive, etc.)
+    if ("ResizeObserver" in window) {
+        new ResizeObserver(setHeaderHeight).observe(header);
+    } else {
+        window.addEventListener("resize", setHeaderHeight);
+    }
+}
 
 // Skill items delay effect
 
 document.addEventListener("DOMContentLoaded", () => {
-    const skillItems = document.querySelectorAll(".skill-item, .skill-item span");
+    const skillItems = document.querySelectorAll(".skill-item");
+    const START_DELAY = .3; // secondes d'attente entre l'entrée du premier élément à l'écran et le début de l'animation
+    const STAGGER = .1;     // secondes entre deux éléments qui apparaissent ensemble (0.05 = rapide, 0.15 = lent)
 
-    const observer = new IntersectionObserver((entries) => {
+    const observer = new IntersectionObserver((entries, observer) => {
+        let rank = 0; // ordre d'apparition dans ce lot : l'échelonnement repart de zéro à chaque défilement
         entries.forEach((entry) => {
             if (entry.isIntersecting) {
-                const index = Array.from(skillItems).indexOf(entry.target);
-                const delay = index * .05;
-                entry.target.style.animationDelay = `${delay}s`;
-                entry.target.classList.add("active");
+                entry.target.style.setProperty("--delay", `${(START_DELAY + rank++ * STAGGER).toFixed(2)}s`);
+                entry.target.classList.add("active"); // c'est cette classe qui lance l'animation (voir effects.css)
                 observer.unobserve(entry.target);
             }
         });
@@ -51,4 +40,76 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     skillItems.forEach((item) => observer.observe(item));
+
+    // Attribue le texte de la balise à l'attribut data-tag
+    document.querySelectorAll('[data-tag="self"]').forEach(item => {
+        item.setAttribute("data-tag", item.textContent.trim());
+    });
+
+    // (Supprimé : la rotation de .flip-inner, qui n'existe pas dans le HTML.
+    //  L'animation CSS « flip » sur #tg-hint fait déjà tourner les faces.)
+});
+
+// Dark mode toggle
+// - data-mode (sur le toggle) = le choix de l'utilisateur : light | auto | dark
+// - data-theme (sur <html>)    = le thème réellement affiché : light | dark
+
+document.addEventListener("DOMContentLoaded", () => {
+    const toggle = document.querySelector(".toggle");
+    if (!toggle) return;
+
+    const root = document.documentElement;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const MODES = ["light", "auto", "dark"];
+    const zones = Array.from(toggle.querySelectorAll(".toggle-zone")); // dans l'ordre : light, auto, dark
+
+    const applyTheme = (mode) => {
+        const dark = mode === "dark" || (mode === "auto" && mq.matches);
+        toggle.dataset.mode = mode;
+        root.dataset.theme = dark ? "dark" : "light";
+
+        // Un seul bouton « coché » et atteignable avec Tab (radiogroup)
+        zones.forEach((zone) => {
+            const on = zone.dataset.value === mode;
+            zone.setAttribute("aria-checked", String(on));
+            zone.tabIndex = on ? 0 : -1;
+            if (on) {
+                localStorage.setItem("prefers-color", zone.dataset.value);
+            }
+        });
+    };
+
+    if (localStorage.getItem("prefers-color") === "light" || localStorage.getItem("prefers-color") === "dark" || localStorage.getItem("prefers-color") === "auto") {
+        applyTheme(localStorage.getItem("prefers-color"));
+
+    } else {
+        applyTheme("auto");
+    }
+
+    // Clic : chaque tiers du toggle est un bouton
+    zones.forEach((zone) => {
+        zone.addEventListener("click", () => applyTheme(zone.dataset.value));
+    });
+
+    // Clavier : flèches, Début, Fin
+    toggle.addEventListener("keydown", (e) => {
+        let i = MODES.indexOf(toggle.dataset.mode);
+
+        switch (e.key) {
+            case "ArrowRight": case "ArrowDown": i = Math.min(MODES.length - 1, i + 1); break;
+            case "ArrowLeft": case "ArrowUp": i = Math.max(0, i - 1); break;
+            case "Home": i = 0; break;
+            case "End": i = MODES.length - 1; break;
+            default: return;
+        }
+
+        e.preventDefault();
+        applyTheme(MODES[i]);
+        zones[i].focus();
+    });
+
+    // Le système change de thème : on ne suit que si l'utilisateur est en auto
+    mq.addEventListener("change", () => {
+        if (toggle.dataset.mode === "auto") applyTheme("auto");
+    });
 });

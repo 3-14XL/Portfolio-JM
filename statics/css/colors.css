@@ -5,26 +5,16 @@
 
     --darkpurple: 40, 15, 42;
     --deeperpurple: 72, 20, 75;
-    
+    --darkblue: 30, 35, 80;           /* ajoutée : utilisée par --text-thirdary */
+    --smoothypink: 240, 190, 220;     /* ajoutée : utilisée par --text-secondary (sombre) */
+
     --darkgolden: 110, 95, 37;
     --lightgolden: 218, 165, 32;
-    
+
     --brightwhite: 245, 245, 245;
     --softwhite: 231, 235, 240;
     --thinwhite: 221, 225, 230;
     --silver: 192, 192, 192;
-
-/*
-    --aubergine: 98, 23, 184;
-    --darkblue: 48, 57, 67;
-    --deeperblue: 36, 162, 215;
-    --goldenrod: 218, 165, 32;
-    --hotpink: 255, 105, 180;
-    --smoothypink: 195, 63, 129;
-    color: rgb(110, 95, 37);
-    color: rgb(163, 157, 100);
-    color: rgb(72, 20, 75);
-*/
 
     /* Effects Colors  */
     --red: 148, 41, 41;
@@ -34,20 +24,40 @@
     --softblack: 4, 5, 6;
     --purple: 94, 36, 123;
     --grey: 125, 125, 125;
-    --thingrey:204, 204, 204;
-    --smoothygrey:213, 220, 221;
-    --hardgrey:60, 65, 68;
+    --thingrey: 204, 204, 204;
+    --smoothygrey: 213, 220, 221;
+    --hardgrey: 60, 65, 68;
 
-    /* Light Mode Colors */
+    /*Gradients Colors*/
+    --BgGradient:
+        rgb(var(--lightgolden))
+        linear-gradient(
+            135deg,
+            rgb(var(--lightgolden)),
+            rgba(var(--lightgolden), .5),
+            rgba(var(--lightgolden), .65),
+            rgba(var(--darkgolden), .75),
+            rgba(var(--darkgolden), .9),
+            rgb(var(--darkgolden))
+        );
+}
+
+/* Light Mode Colors */
+:root,
+:root[data-theme="light"] {
     --bg-color: var(--softwhite);
-    --bg-color-buble: var(--darkpurple);
-    --bg-color-image: var(--darkgolden);
+    --bg-color-buble: var(--darkgolden);
+    --bg-color-image: var(--darkpurple);
     --card-bg: var(--brightwhite);
 
     --text-primary: var(--black);
     --text-secondary: var(--darkpurple);
     --text-thirdary: var(--darkblue);
-    --text-buble: var(--softwhite);
+    --text-fourthary: var(--softblack);
+    --text-fifthary: var(--softwhite);
+    --text-tag: var(--darkpurple);
+    --text-unselected: var(--grey);
+    --text-selected: var(--lightgolden);
 
     --title-primary: var(--brightwhite);
     --title-secondary: var(--darkgolden);
@@ -57,43 +67,71 @@
     --item-secondary: var(--darkpurple);
     --item-thirdary: var(--softwhite);
 
-    --hardlight: var(--white);
-    --hardshadow: var(--black);
-    --light: var(--thinwhite);
+    /* Accent */
+    --accent: rgb(var(--lightgolden));
+
+    /* Neuromorphism Colors */
+    --darklight: var(--deeperpurple);
+    --darkshadow: var(--black);
+    --light: var(--white);
     --shadow: var(--silver);
+    --hardlight: var(--white);        /* ajoutée : boutons, tags, timeline */
+    --hardshadow: var(--darkpurple);  /* ajoutée : titre du hero, point lumineux */
 
-    /* Project Cards Colors */
-
+    /* Tornado Gallerie Project Cards Colors */
     --tg-ink: rgb(var(--darkpurple));
     --tg-accent: rgb(var(--lightgolden));
     --tg-muted: rgba(var(--text-primary), .6);
+
+    /* Dark Mode Toogle Switch Colors */
+    --ts-primary: var(--softwhite);
+    --ts-secondary: var(--brightwhite);
+    --ts-thirdary: var(--thinwhite);
 }
 
 /* Dark Mode Colors */
-@media (prefers-color-scheme: dark) {
-    :root {
-        --bg-color: var(--darkpurple);
-        --bg-color-buble: var(--softwhite);
-        --card-bg: var(--brightwhite);
+:root[data-theme="dark"] {
+    --bg-color: var(--darkpurple);
+    --bg-color-buble: var(--softwhite);
+    --bg-color-image: var(--thinwhite);
+    --card-bg: var(--deeperpurple);
 
-        --text-primary: var(--white);
-        --text-secondary: var(--smoothypink);
-        --text-thirdary: var(--softwhite);
-        --text-buble: var(--darkblue);
+    --text-primary: var(--white);
+    --text-secondary: var(--smoothypink);
+    --text-thirdary: var(--softwhite);
+    --text-fourthary: var(--thinwhite);
+    --text-fifthary: var(--darkpurple);
+    --text-tag: var(--darkpurple);
+    --text-unselected: var(--silver);
+    --text-selected: var(--lightgolden);
 
-        --title-primary: var(--deeperpurple);
-        --title-secondary: var(--softwhite);
-        --title-thirdary: var(--softwhite);
+    --title-primary: var(--deeperpurple);
+    --title-secondary: var(--softwhite);
+    --title-thirdary: var(--softwhite);
 
-        --item-primary: var(--softwhite);
-        --item-secondary: var(--softwhite);
-        --item-thirdary: var(--darkpurple);
+    --item-primary: var(--darkgolden);
+    --item-secondary: var(--softwhite);
+    --item-thirdary: var(--darkpurple);
 
-        --hardlight: var(--black);
-        --hardshadow: var(--white);
-        --light: var(--silver);
-        --shadow: var(--thinwhite);
-    }
+    --accent: rgb(var(--lightgolden));
+
+    /* Neuromorphism Colors */
+    --darklight: var(--white);
+    --darkshadow: var(--silver);
+    --light: var(--deeperpurple);
+    --shadow: var(--black);
+    --hardlight: var(--deeperpurple);
+    --hardshadow: var(--softwhite);
+
+    /* Tornado Gallerie Project Cards Colors */
+    --tg-ink: rgb(var(--softwhite));
+    --tg-accent: rgb(var(--lightgolden));  /* --golden n'existait pas */
+    --tg-muted: rgba(var(--text-primary), .6);
+
+    /* Dark Mode Toogle Switch Colors */
+    --ts-primary: var(--darkpurple);
+    --ts-secondary: var(--deeperpurple);
+    --ts-thirdary: var(--deeperpurple);
 }
 
 /* Accessibility & Contrast */
