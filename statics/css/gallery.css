@@ -7,8 +7,8 @@
     --hint-top: 1.25vw;                                              /* marge au-dessus des indications */
     --hint-h: 6vw;                                                   /* hauteur de .flip-wrap */
     --hint-gap: 1.5rem;                                              /* espace entre les indications et la zone des cartes */
-    --scene-pad: 90px;                                               /* place au-dessus/en dessous de la carte active pour entrevoir les voisines */
-    --scene-fade: 40px;                                              /* fondu des cartes aux bords de leur zone */
+    --scene-pad: 35px;                                               /* place au-dessus/en dessous de la carte active pour entrevoir les voisines */
+    --scene-fade: 24px;                                              /* fondu des cartes aux bords de leur zone */
     --tg-bottom: 170px;                                              /* légende et boutons sous la zone des cartes */
 
     --scene-top: calc(var(--hint-top) + var(--hint-h) + var(--hint-gap));
@@ -38,27 +38,28 @@
     outline-offset: 4px;
 }
 
-/* Zone des cartes : entre les indications et la légende.
-   Tout ce qui dépasse est coupé, avec un fondu en haut et en bas. */
+/* Zone des cartes : du haut de la galerie jusqu'au-dessus de la légende.
+   - en haut : les cartes peuvent passer par-dessus les indications (.flip-wrap)
+   - en bas  : elles sont coupées avec un fondu, la légende et les boutons restent dégagés */
 .tg-scene {
     position: absolute;
 
-    top: var(--scene-top);
+    top: 0;
     left: 0;
     right: 0;
 
-    height: var(--scene-h);
+    height: calc(var(--scene-top) + var(--scene-h));
 
     overflow: hidden;
     -webkit-mask-image: linear-gradient(to bottom,
-        transparent, #000 var(--scene-fade), #000 calc(100% - var(--scene-fade)), transparent);
+        #000 calc(100% - var(--scene-fade)), transparent);
     mask-image: linear-gradient(to bottom,
-        transparent, #000 var(--scene-fade), #000 calc(100% - var(--scene-fade)), transparent);
+        #000 calc(100% - var(--scene-fade)), transparent);
 
     perspective: 1400px;
-    perspective-origin: 50% 50%;
+    perspective-origin: 50% calc(var(--scene-top) + var(--scene-h) / 2);
 }
-/* La carte active est centrée dans sa zone */
+/* La carte active garde sa place : centrée dans l'espace sous les indications */
 .tg-stage {
     position: absolute;
 
@@ -66,7 +67,7 @@
     width: 0;
 
     left: 50%;
-    top: 50%;
+    top: calc(var(--scene-top) + var(--scene-h) / 2);
 
     transform-style: preserve-3d;
     will-change: transform;

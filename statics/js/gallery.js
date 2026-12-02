@@ -8,8 +8,8 @@
     const CONFIG = {
         endpoint: '/api/projects',
         cardW: 300,             // largeur d'une carte (px)
-        cardH: 400,             // hauteur d'une carte (px)
-        gap: 30,                // espace horizontal entre deux cartes sur le cercle (px)
+        cardH: 500,             // hauteur d'une carte (px)
+        gap: 35,                // espace horizontal entre deux cartes sur le cercle (px)
         step: 0.52,             // angle entre deux cartes (radians) : plus petit = spirale plus serrée
         pitch: 64,              // décalage vertical entre deux cartes (px) : la « montée » de l'hélice
         wheelPerCard: 100,      // delta de molette horizontale pour avancer d'une carte
@@ -18,7 +18,7 @@
         orbitReturn: true,      // la galerie revient face à l'écran après avoir été lâchée
         orbitReturnDelay: 1200, // ms avant ce retour
         autoplay: true,         // défilement automatique lent quand personne n'interagit
-        autoSpeed: 0.35,        // vitesse de dérive, en cartes par seconde
+        autoSpeed: 0.2,         // vitesse de dérive, en cartes par seconde
         idleDelay: 1800,        // ms sans interaction avant que la dérive reprenne
         titleOut: 420,          // ms : sortie d'une lettre du titre (vers le haut)
         titleIn: 650,           // ms : entrée d'une lettre du titre (depuis le bas)
