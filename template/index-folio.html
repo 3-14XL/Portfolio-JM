@@ -128,7 +128,38 @@
             <p>
                 Je suis actuellement à la recherche de nouvelles opportunités.<br />Que vous ayez une question ou juste envie de dire bonjour, ma boîte de réception est toujours ouverte !
             </p>
-            <a href="mailto:johann.maugis@gmail.com" class="btn-filled" data-tag="self"><span>Me contacter</span></a>
+
+            <form class="contact-form" id="contact-form" action="/api/contact" method="post">
+                <div class="form-field">
+                    <label for="contact-nom">Nom <span class="required" aria-hidden="true">*</span></label>
+                    <input id="contact-nom" name="nom" type="text" autocomplete="family-name" maxlength="100" required>
+                </div>
+                <div class="form-field">
+                    <label for="contact-prenom">Prénom <span class="required" aria-hidden="true">*</span></label>
+                    <input id="contact-prenom" name="prenom" type="text" autocomplete="given-name" maxlength="100" required>
+                </div>
+                <div class="form-field">
+                    <label for="contact-email">E-mail <span class="required" aria-hidden="true">*</span></label>
+                    <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+                </div>
+                <div class="form-field">
+                    <label for="contact-societe">Société <span class="optional">(facultatif)</span></label>
+                    <input id="contact-societe" name="societe" type="text" autocomplete="organization" maxlength="150">
+                </div>
+                <div class="form-field form-field--full">
+                    <label for="contact-message">Message <span class="required" aria-hidden="true">*</span></label>
+                    <textarea id="contact-message" name="message" minlength="10" maxlength="5000" required></textarea>
+                </div>
+
+                <!-- Champ piège pour les robots : à laisser vide -->
+                <div class="form-hp" aria-hidden="true">
+                    <label for="contact-website">Ne pas remplir</label>
+                    <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off">
+                </div>
+
+                <div class="form-status" id="contact-status" role="status" aria-live="polite"></div>
+                <button type="submit" class="btn-filled" data-tag="self"><span>Me contacter</span></button>
+            </form>
         </section>
 
         <!-- Footer -->

@@ -1,0 +1,120 @@
+/* Formulaire de contact (section #contact) */
+
+.contact-form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);   /* 2 champs par ligne */
+    gap: 1.25rem 1.5rem;
+    align-self: center;
+
+    width: 100%;
+    max-width: 640px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+
+    text-align: left;
+}
+
+.form-field--full {
+    grid-column: 1 / -1;                      /* le message prend toute la largeur */
+}
+
+.form-field label {
+    color: rgb(var(--text-secondary));
+    font-family: var(--font-mono);
+    font-size: .85rem;
+}
+
+.form-field .required {
+    color: var(--accent);
+}
+
+.form-field .optional {
+    font-size: .75rem;
+    opacity: .7;
+}
+
+.form-field input,
+.form-field textarea {
+    width: 100%;
+
+    padding: .75rem 1rem;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    background-color: rgb(var(--card-bg));
+    box-shadow:
+        inset 4px 4px 8px rgba(var(--shadow), .6),
+        inset -4px -4px 8px rgba(var(--light), .9);
+
+    color: rgb(var(--text-primary));
+    font: inherit;
+
+    transition: border-color .2s ease;
+}
+
+.form-field textarea {
+    min-height: 160px;
+
+    resize: vertical;
+}
+
+.form-field input:focus-visible,
+.form-field textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Champ mal rempli : signalé seulement après que l'utilisateur y est passé */
+.form-field input:user-invalid,
+.form-field textarea:user-invalid {
+    border-color: rgb(var(--red));
+}
+
+.contact-form .btn-filled {
+    grid-column: 1 / -1;
+    justify-self: center;
+
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+}
+
+.contact-form .btn-filled:disabled {
+    cursor: wait;
+    opacity: .6;
+}
+
+/* Message de résultat (lu par les lecteurs d'écran grâce à aria-live) */
+.form-status {
+    grid-column: 1 / -1;
+
+    min-height: 1.5em;
+
+    font-size: .9rem;
+    text-align: center;
+}
+
+.form-status.is-success { color: rgb(var(--text-secondary)); }
+.form-status.is-error   { color: rgb(var(--red)); }
+
+/* Champ piège pour les robots : hors de l'écran, jamais vu par un humain */
+.form-hp {
+    position: absolute;
+    left: -10000px;
+
+    height: 1px;
+    width: 1px;
+
+    overflow: hidden;
+}
+
+@media (max-width: 600px) {
+    .contact-form {
+        grid-template-columns: 1fr;          /* un champ par ligne sur mobile */
+    }
+}

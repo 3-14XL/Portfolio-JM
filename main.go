@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/3-14XL/Portefolio-CV/projects"
+	"github.com/3-14XL/Portefolio-CV/server"
 )
 
 // Chemins relatifs à la racine du projet : lance `go run main.go` depuis ce dossier.
@@ -73,6 +74,7 @@ func main() {
 	mux.HandleFunc("/", servePage("/", indexPage))
 	mux.HandleFunc("/form", servePage("/form", formPage))
 	mux.HandleFunc("/api/projects", projects.Handler)
+	mux.HandleFunc("/api/contact", server.ContactHandler)
 	mux.HandleFunc("/statics/", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-cache") // le navigateur revérifie : tes modifications CSS/JS apparaissent au rechargement
 		static.ServeHTTP(w, r)
