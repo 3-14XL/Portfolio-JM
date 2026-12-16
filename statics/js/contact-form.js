@@ -1,5 +1,6 @@
-// Formulaire de contact : envoi sans recharger la page (POST /api/contact, voir contact/contact.go).
-// Sans JavaScript, le formulaire s'envoie normalement et le serveur revient sur la page avec ?contact=ok|error.
+// Formulaire de contact : envoi sans recharger la page (POST /api/contact, voir server/contact.go).
+// Avant l'envoi, la page demande au serveur un jeton signé (GET /api/contact) :
+// sans ce jeton, ou si le formulaire est envoyé moins de 3 s après son obtention, le serveur refuse.
 
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("contact-form");
@@ -7,12 +8,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const status = document.getElementById("contact-status");
     const button = form.querySelector('button[type="submit"]');
+    const tokenInput = form.querySelector('input[name="token"]');
 
+    // Les messages s'affichent avec textContent : même un texte piégé ne serait jamais interprété comme du HTML.
     const showStatus = (text, ok) => {
         status.textContent = text;
         status.classList.toggle("is-success", ok);
         status.classList.toggle("is-error", !ok);
     };
+
+    // Jeton anti-robot : un nouveau à chaque tentative (le serveur n'accepte chaque jeton qu'une fois)
+    const refreshToken = async () => {
+        try {
+            const res = await fetch(form.action, { headers: { Accept: "application/json" }, cache: "no-store" });
+            const data = await res.json();
+            tokenInput.value = data.token || "";
+        } catch (_) {
+            tokenInput.value = "";
+        }
+    };
+    refreshToken();
 
     // Retour d'un envoi sans JavaScript (redirection du serveur)
     const result = new URLSearchParams(window.location.search).get("contact");
@@ -32,6 +47,8 @@ document.addEventListener("DOMContentLoaded", () => {
         showStatus("Envoi en cours…", true);
 
         try {
+            if (!tokenInput.value) await refreshToken();
+
             const res = await fetch(form.action, {
                 method: "POST",
                 headers: { Accept: "application/json" },
@@ -50,6 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
             showStatus("Connexion impossible, vérifie ta connexion et réessaie.", false);
 
         } finally {
+            await refreshToken();
             button.disabled = false;
         }
     });

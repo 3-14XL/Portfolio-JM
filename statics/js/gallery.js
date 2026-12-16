@@ -87,8 +87,8 @@
 
         } catch (err) {
             // Remplace le bloc des indications par le message d'erreur (au lieu d'effacer les 3 faces)
-            const msg = el('p', 'tg-error',
-                'Impossible de charger les projets (' + err.message + '). Lance le site avec « go run main.go ».');
+            console.error('Galerie :', err);                       // le détail reste dans la console
+            const msg = el('p', 'tg-error', 'Impossible de charger les projets pour le moment.');
             msg.setAttribute('role', 'alert');
             (hint.closest('.flip-wrap') || hint).replaceWith(msg);
         }

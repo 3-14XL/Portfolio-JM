@@ -113,6 +113,20 @@
     overflow: hidden;
 }
 
+/* Remplissage automatique du navigateur : garde les couleurs du formulaire */
+.form-field input:is(:autofill, :-webkit-autofill),
+.form-field textarea:is(:autofill, :-webkit-autofill) {
+    -webkit-text-fill-color: rgb(var(--text-primary));   /* couleur du texte */
+    caret-color: rgb(var(--text-primary));               /* couleur du curseur */
+
+    box-shadow:
+        inset 4px 4px 8px rgba(var(--shadow), .6),       /* tes ombres néomorphiques, par-dessus… */
+        inset -4px -4px 8px rgba(var(--light), .9),
+        inset 0 0 0 1000px rgb(var(--card-bg));          /* …un fond plein qui cache la couleur du navigateur */
+
+    transition: background-color 9999s ease-out;         /* retarde le changement de fond restant (Chrome) */
+}
+
 @media (max-width: 600px) {
     .contact-form {
         grid-template-columns: 1fr;          /* un champ par ligne sur mobile */

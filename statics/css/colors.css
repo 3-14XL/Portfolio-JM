@@ -58,6 +58,7 @@
     --text-tag: var(--darkpurple);
     --text-unselected: var(--grey);
     --text-selected: var(--lightgolden);
+    --text-selected-light: var(--thinwhite);
 
     --title-primary: var(--brightwhite);
     --title-secondary: var(--darkgolden);
@@ -104,6 +105,7 @@
     --text-tag: var(--darkpurple);
     --text-unselected: var(--silver);
     --text-selected: var(--lightgolden);
+    --text-selected-light: var(--deeperpurple);
 
     --title-primary: var(--deeperpurple);
     --title-secondary: var(--softwhite);

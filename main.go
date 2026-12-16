@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/3-14XL/Portefolio-CV/projects"
-	"github.com/3-14XL/Portefolio-CV/server"
+	"github.com/3-14XL/Portfolio-JM/projects"
+	"github.com/3-14XL/Portfolio-JM/server"
 )
 
 // Chemins relatifs à la racine du projet : lance `go run main.go` depuis ce dossier.
@@ -27,15 +27,26 @@ func servePage(route, file string) http.HandlerFunc {
 			http.NotFound(w, r)
 			return
 		}
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			w.Header().Set("Allow", "GET, HEAD")
+			http.Error(w, "Méthode non autorisée.", http.StatusMethodNotAllowed)
+			return
+		}
 		w.Header().Set("Cache-Control", "no-cache")
 		http.ServeFile(w, r, file)
 	}
 }
 
-// noListFS empêche http.FileServer d'afficher la liste des fichiers d'un dossier.
+// noListFS empêche http.FileServer d'afficher la liste des fichiers d'un dossier
+// et refuse les fichiers et dossiers cachés (.git, .env, .DS_Store…).
 type noListFS struct{ fs http.FileSystem }
 
 func (n noListFS) Open(name string) (http.File, error) {
+	for _, part := range strings.Split(name, "/") {
+		if strings.HasPrefix(part, ".") {
+			return nil, os.ErrNotExist
+		}
+	}
 	f, err := n.fs.Open(name)
 	if err != nil {
 		return nil, err
@@ -76,6 +87,11 @@ func main() {
 	mux.HandleFunc("/api/projects", projects.Handler)
 	mux.HandleFunc("/api/contact", server.ContactHandler)
 	mux.HandleFunc("/statics/", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			w.Header().Set("Allow", "GET, HEAD")
+			http.Error(w, "Méthode non autorisée.", http.StatusMethodNotAllowed)
+			return
+		}
 		w.Header().Set("Cache-Control", "no-cache") // le navigateur revérifie : tes modifications CSS/JS apparaissent au rechargement
 		static.ServeHTTP(w, r)
 	})
@@ -86,11 +102,12 @@ func main() {
 	}
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           mux,
+		Handler:           server.SecurityHeaders(mux),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,
 		IdleTimeout:       60 * time.Second,
+		MaxHeaderBytes:    32 << 10, // en-têtes limités à 32 Kio (1 Mio par défaut)
 	}
 
 	host := addr

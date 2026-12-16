@@ -135,7 +135,9 @@ func fetchGitHubProjects(ctx context.Context) ([]Project, error) {
 	req.Header.Set("Accept", "application/vnd.github+json")
 	req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
 	req.Header.Set("User-Agent", "folio-portfolio")
-	if tok := os.Getenv("GITHUB_TOKEN"); tok != "" {
+	// Le jeton n'est envoyé qu'à l'API officielle de GitHub, jamais à une autre adresse
+	// (même si GITHUB_API_URL est modifiée par erreur).
+	if tok := os.Getenv("GITHUB_TOKEN"); tok != "" && req.URL.Scheme == "https" && req.URL.Host == "api.github.com" {
 		req.Header.Set("Authorization", "Bearer "+tok)
 	}
 
@@ -303,16 +305,19 @@ type projectCache struct {
 	mu      sync.Mutex
 	list    []Project
 	expires time.Time
+	fresh   bool
 }
 
 var cache projectCache
 
-func (c *projectCache) get() []Project {
+// get renvoie la liste et indique si elle vient bien de GitHub (fresh = false : liste de secours
+// ou ancienne liste gardée après un échec).
+func (c *projectCache) get() (list []Project, fresh bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
 	if c.list != nil && time.Now().Before(c.expires) {
-		return c.list
+		return c.list, c.fresh
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), fetchTimeout)
@@ -329,33 +334,41 @@ func (c *projectCache) get() []Project {
 		if c.list == nil {
 			c.list = loadProjects()
 		}
+		c.fresh = false
 
-		return c.list
+		return c.list, false
 	}
 
 	log.Printf("GitHub (%s): %d loaded projects", githubUser, len(list))
-	c.list, c.expires = list, time.Now().Add(cacheTTL)
-	return c.list
+	c.list, c.expires, c.fresh = list, time.Now().Add(cacheTTL), true
+	return c.list, true
 }
 
 // List renvoie la liste des projets (cache, GitHub ou projets de secours).
-func List() []Project { return cache.get() }
+func List() []Project { list, _ := cache.get(); return list }
 
 // Handler sert la liste des projets en JSON sur /api/projects.
 func Handler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		w.Header().Set("Allow", http.MethodGet)
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		w.Header().Set("Allow", "GET, HEAD")
 		http.Error(w, "unallowed method", http.StatusMethodNotAllowed)
 
 		return
 	}
 
+	list, fresh := cache.get()
+
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	// s-maxage : le CDN de Vercel garde la réponse 10 min (protège la limite GitHub).
 	// max-age=0 : le navigateur revérifie à chaque visite.
-	w.Header().Set("Cache-Control", "public, max-age=0, s-maxage=600, stale-while-revalidate=86400")
+	// Après un échec de GitHub, la liste de secours n'est gardée qu'une minute : le vrai contenu revient vite.
+	if fresh {
+		w.Header().Set("Cache-Control", "public, max-age=0, s-maxage=600, stale-while-revalidate=86400")
+	} else {
+		w.Header().Set("Cache-Control", "public, max-age=0, s-maxage=60")
+	}
 
-	if err := json.NewEncoder(w).Encode(cache.get()); err != nil {
+	if err := json.NewEncoder(w).Encode(list); err != nil {
 		log.Printf("encodage JSON : %v", err)
 	}
 }

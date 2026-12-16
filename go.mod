@@ -1,3 +1,3 @@
-module github.com/3-14XL/Portefolio-CV
+module github.com/3-14XL/Portfolio-JM
 
-go 1.22
+go 1.26.9

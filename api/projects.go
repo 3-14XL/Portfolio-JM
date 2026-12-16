@@ -4,7 +4,7 @@ package handler
 import (
 	"net/http"
 
-	"github.com/3-14XL/Portefolio-CV/projects"
+	"github.com/3-14XL/Portfolio-JM/projects"
 )
 
 // Handler est la fonction appelée par Vercel pour /api/projects.

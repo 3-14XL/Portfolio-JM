@@ -63,6 +63,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const MODES = ["light", "auto", "dark"];
     const zones = Array.from(toggle.querySelectorAll(".toggle-zone")); // dans l'ordre : light, auto, dark
 
+    // localStorage peut être indisponible (stockage bloqué, certains modes privés) : le toggle doit marcher quand même.
+    const store = {
+        get: () => { try { return localStorage.getItem("prefers-color"); } catch (_) { return null; } },
+        set: (v) => { try { localStorage.setItem("prefers-color", v); } catch (_) { /* rien */ } }
+    };
+
     const applyTheme = (mode) => {
         const dark = mode === "dark" || (mode === "auto" && mq.matches);
         toggle.dataset.mode = mode;
@@ -74,17 +80,13 @@ document.addEventListener("DOMContentLoaded", () => {
             zone.setAttribute("aria-checked", String(on));
             zone.tabIndex = on ? 0 : -1;
             if (on) {
-                localStorage.setItem("prefers-color", zone.dataset.value);
+                store.set(zone.dataset.value);
             }
         });
     };
 
-    if (localStorage.getItem("prefers-color") === "light" || localStorage.getItem("prefers-color") === "dark" || localStorage.getItem("prefers-color") === "auto") {
-        applyTheme(localStorage.getItem("prefers-color"));
-
-    } else {
-        applyTheme("auto");
-    }
+    const saved = store.get();
+    applyTheme(MODES.includes(saved) ? saved : "auto");
 
     // Clic : chaque tiers du toggle est un bouton
     zones.forEach((zone) => {

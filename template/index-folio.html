@@ -6,12 +6,10 @@
     <title>Portfolio Concepteur / Développeur | Johann Maugis</title>
 
     <!-- Applique le bon thème avant l'affichage : évite un flash clair pour les systèmes en mode sombre -->
-    <script>
-        document.documentElement.dataset.theme =
-            window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    </script>
+    <script src="/statics/js/theme-init.js"></script>
 
     <link rel="stylesheet" href="/statics/css/colors.css" />
+    <link rel="stylesheet" href="/statics/css/contact.css" />
     <link rel="stylesheet" href="/statics/css/core.css" />
     <link rel="stylesheet" href="/statics/css/fonts.css" />
     <link rel="stylesheet" href="/statics/css/dark-mode.css" />
@@ -19,7 +17,10 @@
     <link rel="stylesheet" href="/statics/css/folio-styles.css" />
     <link rel="stylesheet" href="/statics/css/neuromorphism.css" />
     <link rel="stylesheet" href="/statics/css/gallery.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- integrity : le navigateur refuse le fichier s'il a été modifié sur le CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+          integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+          crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
 <body>
 
@@ -74,16 +75,20 @@
         <section id="about" class="section">
             <h2 class="section-title">Compétences</h2>
             <div class="skills-grid">
+                <div class="skill-item"><span>Angular</span></div>
+                <div class="skill-item"><span>Ansible</span></div>
                 <div class="skill-item"><span>C</span></div>
                 <div class="skill-item"><span>Docker</span></div>
                 <div class="skill-item"><span>Git & GitHub</span></div>
-                <div class="skill-item"><span>Golang</span></div>
+                <div class="skill-item"><span>Go</span></div>
                 <div class="skill-item"><span>HTML / CSS</span></div>
                 <div class="skill-item"><span>JavaScript</span></div>
                 <div class="skill-item"><span>Node.js</span></div>
+                <div class="skill-item"><span>Proxmox</span></div>
                 <div class="skill-item"><span>Python</span></div>
                 <div class="skill-item"><span>React / Next.js</span></div>
                 <div class="skill-item"><span>SQL / NoSQL</span></div>
+                <div class="skill-item"><span>TypeScript</span></div>
             </div>
         </section>
 
@@ -151,12 +156,16 @@
                     <textarea id="contact-message" name="message" minlength="10" maxlength="5000" required></textarea>
                 </div>
 
+                <!-- Jeton anti-robot, rempli par contact-form.js -->
+                <input type="hidden" name="token" value="">
+
                 <!-- Champ piège pour les robots : à laisser vide -->
                 <div class="form-hp" aria-hidden="true">
                     <label for="contact-website">Ne pas remplir</label>
                     <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off">
                 </div>
 
+                <noscript><div class="form-status is-error">Active JavaScript pour envoyer le formulaire.</div></noscript>
                 <div class="form-status" id="contact-status" role="status" aria-live="polite"></div>
                 <button type="submit" class="btn-filled" data-tag="self"><span>Me contacter</span></button>
             </form>
@@ -166,15 +175,15 @@
         <footer>
             <div>
                 <a href="https://github.com/3-14XL" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github fa-lg" aria-hidden="true"></i></a>
-                <!-- TODO : URL de profil LinkedIn -->
-                <a href="https://linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a>
+                <a href="https://www.linkedin.com/in/johann-maugis/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a>
             </div>
             <p>Conçu et développé par Johann Maugis &copy;2026</p>
         </footer>
     </div>
 
+    <script src="/statics/js/contact-form.js"></script>
     <script src="/statics/js/folio-scripts.js"></script>
-    <script src="/statics/js/hero-effects.js"></script>
     <script src="/statics/js/gallery.js"></script>
+    <script src="/statics/js/hero-effects.js"></script>
 </body>
 </html>

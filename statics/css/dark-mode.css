@@ -145,7 +145,7 @@
 .toggle[data-mode="dark"] .text-on {
   color: rgb(var(--text-selected));
   font-weight: 600;
-  text-shadow: 0 0 .4vw rgba(var(--text-selected), .55);
+  text-shadow: 0 0 .4vw rgba(var(--text-selected-light), .55);
 }
 
 /********
@@ -163,6 +163,8 @@
 
   height: var(--knob);
   width: var(--knob);
+
+  color: rgb(var(--item-secondary));
 
   border-radius: 50%;
   background:

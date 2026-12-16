@@ -16,8 +16,6 @@ $RECYCLE.BIN/
 
 # Specific
 .env
-gallerie/
-old/
-test/
 road_map.md
 roadmap_files.txt
+old/
